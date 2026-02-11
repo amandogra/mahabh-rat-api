@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahabharata API - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .search-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        input, select, button {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        input {
+            flex: 1;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        
+        select {
+            min-width: 150px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .verse {
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+        
+        .verse-text {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .verse-meta {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .book-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .book-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .book-card:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .book-number {
+            font-size: 2em;
+            font-weight: bold;
+            opacity: 0.3;
+        }
+        
+        .book-name {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>🕉️ Mahabharata API</h1>
+        <p class="subtitle">Explore the complete Mahabharata in Devanagari</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('search')">Search</button>
+            <button class="tab" onclick="showTab('books')">Books</button>
+            <button class="tab" onclick="showTab('gita')">Bhagavad Gita</button>
+            <button class="tab" onclick="showTab('stats')">Statistics</button>
+        </div>
+        
+        <!-- Search Tab -->
+        <div id="search" class="content-section active">
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search in Devanagari (e.g., धर्म, कर्म, अर्जुन)">
+                    <select id="bookFilter">
+                        <option value="">All Books</option>
+                    </select>
+                    <button onclick="searchVerses()">Search</button>
+                </div>
+            </div>
+            <div id="searchResults" class="results"></div>
+        </div>
+        
+        <!-- Books Tab -->
+        <div id="books" class="content-section">
+            <div id="booksList" class="book-list"></div>
+        </div>
+        
+        <!-- Bhagavad Gita Tab -->
+        <div id="gita" class="content-section">
+            <h2 style="margin-bottom: 20px;">Bhagavad Gita (Book 6, Chapter 23)</h2>
+            <div id="gitaVerses" class="results"></div>
+        </div>
+        
+        <!-- Statistics Tab -->
+        <div id="stats" class="content-section">
+            <div id="statsContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        // Tab management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // Load data for the tab if needed
+            if (tabName === 'books' && !document.getElementById('booksList').innerHTML) {
+                loadBooks();
+            } else if (tabName === 'gita' && !document.getElementById('gitaVerses').innerHTML) {
+                loadBhagavadGita();
+            } else if (tabName === 'stats' && !document.getElementById('statsContent').innerHTML) {
+                loadStats();
+            }
+        }
+        
+        // Show loading spinner
+        function showLoading(elementId) {
+            document.getElementById(elementId).innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading...
+                </div>
+            `;
+        }
+        
+        // Show error
+        function showError(elementId, message) {
+            document.getElementById(elementId).innerHTML = `
+                <div class="error">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+        
+        // Load books for filter dropdown
+        async function loadBooksForFilter() {
+            try {
+                const response = await fetch(`${API_BASE}/api/books`);
+                const books = await response.json();
+                
+                const select = document.getElementById('bookFilter');
+                books.forEach(book => {
+                    const option = document.createElement('option');
+                    option.value = book.book_number;
+                    option.textContent = `${book.book_number}. ${book.book_name_transliterated}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading books:', error);
+            }
+        }
+        
+        // Search verses
+        async function searchVerses() {
+            const query = document.getElementById('searchInput').value;
+            const book = document.getElementById('bookFilter').value;
+            
+            if (!query) {
+                showError('searchResults', 'Please enter a search term');
+                return;
+            }
+            
+            showLoading('searchResults');
+            
+            try {
+                const url = new URL(`${API_BASE}/api/search`);
+                url.searchParams.append('q', query);
+                if (book) url.searchParams.append('book', book);
+                url.searchParams.append('page_size', '20');
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.verses.length === 0) {
+                    document.getElementById('searchResults').innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #666;">
+                            No verses found for "${query}"
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = `<p style="margin-bottom: 20px; color: #666;">Found ${data.total_count} verses</p>`;
+                
+                data.verses.forEach(verse => {
+                    html += `
+                        <div class="verse">
+                            <div class="verse-text">${verse.text}</div>
+                            <div class="verse-meta">
+                                ${verse.line_id} - Book ${verse.book_number}, 
+                                Chapter ${verse.chapter_number}, 
+                                Verse ${verse.verse_number}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('searchResults').innerHTML = html;
+            } catch (error) {
+                showError('searchResults', 'Failed to search verses. Make sure the API is running.');
+            }
+        }
+        
+        // Load all books
+        async function loadBooks() {
+            showLoading('booksList');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/books`);
+                const books = await response.json();
+                
+                let html = '';
+                books.forEach(book => {
+                    html += `
+                        <div class="book-card" onclick="loadBookChapters(${book.book_number})">
+                            <div class="book-number">${book.book_number}</div>
+                            <div class="book-name">${book.book_name_devanagari}</div>
+                            <div>${book.book_name_transliterated}</div>
+                            <div style="margin-top: 10px; opacity: 0.7;">
+                                ${book.total_chapters} chapters • ${book.total_verses} verses
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('booksList').innerHTML = html;
+            } catch (error) {
+                showError('booksList', 'Failed to load books. Make sure the API is running.');
+            }
+        }
+        
+        // Load book chapters (you can expand this)
+        function loadBookChapters(bookNumber) {
+            alert(`Loading chapters for Book ${bookNumber}. This feature can be expanded further.`);
+        }
+        
+        // Load Bhagavad Gita
+        async function loadBhagavadGita() {
+            showLoading('gitaVerses');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/books/6/chapters/23/verses?complete=true`);
+                const verses = await response.json();
+                
+                let html = '';
+                verses.forEach(verse => {
+                    html += `
+                        <div class="verse">
+                            <div class="verse-text">${verse.full_verse}</div>
+                            <div class="verse-meta">Verse ${verse.verse_number}</div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('gitaVerses').innerHTML = html;
+            } catch (error) {
+                showError('gitaVerses', 'Failed to load Bhagavad Gita. Make sure the API is running and data is loaded.');
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            showLoading('statsContent');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/stats`);
+                const stats = await response.json();
+                
+                let html = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">${stats.total_verses.toLocaleString()}</div>
+                            <div class="stat-label">Total Verses</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${stats.total_books}</div>
+                            <div class="stat-label">Books (Parvas)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${stats.total_chapters}</div>
+                            <div class="stat-label">Chapters</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 15px;">Verses by Book</h3>
+                    <div class="book-list">
+                `;
+                
+                stats.verses_by_book.forEach(book => {
+                    html += `
+                        <div class="book-card">
+                            <div class="book-number">${book.book_number}</div>
+                            <div style="margin: 10px 0;">${book.book_name_transliterated}</div>
+                            <div style="font-size: 1.5em; font-weight: bold;">${book.verse_count.toLocaleString()}</div>
+                            <div style="opacity: 0.7;">verses</div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                document.getElementById('statsContent').innerHTML = html;
+            } catch (error) {
+                showError('statsContent', 'Failed to load statistics. Make sure the API is running.');
+            }
+        }
+        
+        // Add Enter key support for search
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBooksForFilter();
+            
+            document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchVerses();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
