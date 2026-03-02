@@ -208,10 +208,10 @@ Each verse line has a unique 9-character ID:
 
 ```
 06023001a
-│││││││└─ Pada (a, b, c, d for verses; A, B for prose; space for headers)
-││││││└── Verse number (3 digits)
-│││││└─── Chapter number (3 digits)
-││└────── Book number (2 digits)
+││││││││└─ Pada (a, b, c, d for verses; A, B for prose; space for headers)
+│││││└── Verse number (3 digits)
+││└─── Chapter number (3 digits)
+└────── Book number (2 digits)
 ```
 
 Examples:
